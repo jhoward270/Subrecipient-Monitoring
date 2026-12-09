@@ -101,13 +101,14 @@ const ROLE = "manager";   // "manager" or "subrecipient"
 const CONFIG = {
   clientId: "BMAGdbDA6Ikd2Gms",
   portal: "https://www.arcgis.com/sharing/rest",
-  callbackUri: "https://amz1940.github.io/subrec_monitoring/oauth-callback.html",
+  // Sign-in helper page: found automatically next to this file, so the pages work in any repo.
+  callbackUri: location.origin + location.pathname.replace(/[^/]*$/, "") + "oauth-callback.html",
 
   // Equipment data.
-  // Manager page: the "Input Form_results" view (shows everyone's records).
+  // Manager page: the same "Input Form_form" view. As the layer owner you see every record.
   // Subrecipient page: the "Input Form_form" view (Survey123 limits it to each person's own records).
   // Copy the URL from each item's page and keep the /0 on the end.
-  equipmentUrl: "https://services1.arcgis.com/kILp9lqGUeOhnDbI/arcgis/rest/services/survey123_bbb4a431dbf94a538e4e658e9cc3c510_results/FeatureServer/0",
+  equipmentUrl: "https://services1.arcgis.com/kILp9lqGUeOhnDbI/arcgis/rest/services/service_8dbe6e00c71b4904b6cf13e3e1521265_form/FeatureServer/0",
 
   // Grants (read-only view of Grant Setup)
   grantsUrl: "https://services1.arcgis.com/kILp9lqGUeOhnDbI/arcgis/rest/services/Grants_view/FeatureServer/0",
@@ -115,7 +116,8 @@ const CONFIG = {
   // Survey links. The ID is the long code at the end of the survey's share link
   // (survey123.arcgis.com/share/<ID>).
   equipmentSurveyId: "bbb4a431dbf94a538e4e658e9cc3c510",
-  grantSurveyId: equipmentUrl: "https://services1.arcgis.com/kILp9lqGUeOhnDbI/arcgis/rest/services/....../FeatureServer/0",
+  grantSurveyId: "c6442a6fe01f4cbbbd09d92a74076075",
+  surveyPortal: "https://tnema.maps.arcgis.com",
 
   defaultInventoryMonths: 24
 };
@@ -271,7 +273,7 @@ function nextCheck(r){
   const m = +r.inventory_months || CONFIG.defaultInventoryMonths;
   return addMonths(base, m);
 }
-const surveyUrl = (id, extra) => `https://survey123.arcgis.com/share/${id}` + (extra ? "?" + new URLSearchParams(extra) : "");
+const surveyUrl = (id, extra) => `https://survey123.arcgis.com/share/${id}?` + new URLSearchParams({portalUrl:CONFIG.surveyPortal, ...(extra || {})});
 const editUrl = (info, r) => surveyUrl(CONFIG.equipmentSurveyId, {mode:"edit", globalId:String(r[info.gid] || "").replace(/[{}]/g,"")});
 
 function exportCsv(info, rows, name){
